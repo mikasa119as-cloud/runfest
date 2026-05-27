@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Rush Bandung 2026 — Let's Run & Feel The Rush!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --lime: #c8f135;
+            --lime-dark: #a8d020;
+            --dark: #0a0d0f;
+            --card: #111519;
+            --card2: #171c22;
+            --border: rgba(255,255,255,0.07);
+            --text-muted: #6b7280;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: #e8eaec;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .display {
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* ====== SCROLLBAR ====== */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--lime); border-radius: 2px; }
+
+        /* ====== NOISE TEXTURE OVERLAY ====== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.025;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* ====== COUNTDOWN ====== */
+        .countdown-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            min-width: 80px;
+        }
+        .countdown-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--lime);
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+        .countdown-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* ====== CURSOR GLOW ====== */
+        #cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200,241,53,0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+        }
+
+        /* ====== NOISE ====== */
+        .grain {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        /* ====== NAV ====== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            background: rgba(10,13,15,0.85);
+        }
+
+        /* ====== HERO ====== */
+        .hero-grid-line {
+            position: absolute;
+            background: var(--border);
+        }
+        .hero-grid-line.vert { width: 1px; top: 0; bottom: 0; }
+        .hero-grid-line.horiz { height: 1px; left: 0; right: 0; }
+
+        /* ====== SECTION BG SHAPES ====== */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+        }
+
+        /* ====== TICKET CARD ====== */
+        .ticket {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+        .ticket:hover { border-color: rgba(200,241,53,0.5); transform: translateY(-4px); }
+        .ticket::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(200,241,53,0.04) 0%, transparent 60%);
+        }
+        .ticket-notch {
+            position: absolute;
+            width: 24px; height: 24px;
+            background: var(--dark);
+            border-radius: 50%;
+            top: 50%; transform: translateY(-50%);
+        }
+        .ticket-notch.left { left: -12px; }
+        .ticket-notch.right { right: -12px; }
+        .ticket-dashed {
+            border-left: 2px dashed var(--border);
+            height: 100%;
+            width: 0;
+        }
+
+        /* ====== BENEFIT CARDS ====== */
+        .benefit-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+        .benefit-card:hover {
+            border-color: rgba(200,241,53,0.4);
+            background: var(--card2);
+        }
+        .benefit-card:hover .benefit-icon {
+            background: var(--lime);
+            color: var(--dark);
+        }
+        .benefit-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            background: rgba(200,241,53,0.1);
+            color: var(--lime);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+        }
+
+        /* ====== ROUTE STOPS ====== */
+        .route-line {
+            position: absolute;
+            left: 16px;
+            top: 32px;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--lime), rgba(200,241,53,0.1));
+        }
+
+        /* ====== FORM ====== */
+        .form-input {
+            width: 100%;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            color: #e8eaec;
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--lime);
+            box-shadow: 0 0 0 3px rgba(200,241,53,0.08);
+        }
+        .form-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        /* ====== FAQ ====== */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+        .faq-content.open {
+            max-height: 300px;
+        }
+        .faq-item { border-bottom: 1px solid var(--border); }
+        .faq-item:last-child { border-bottom: none; }
+
+        /* ====== PARTICIPANT TICKER ====== */
+        @keyframes ticker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            animation: ticker 22s linear infinite;
+            white-space: nowrap;
+        }
+        .ticker-track:hover { animation-play-state: paused; }
+
+        /* ====== PROGRESS BAR ====== */
+        .slot-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .slot-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--lime), #86efac);
+            border-radius: 3px;
+            transition: width 1.5s ease;
+        }
+
+        /* ====== GLOW PILL ====== */
+        .glow-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(200,241,53,0.08);
+            border: 1px solid rgba(200,241,53,0.2);
+            color: var(--lime);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 6px 14px;
+            border-radius: 100px;
+        }
+
+        /* ====== MODAL ====== */
+        #payment-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(16px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        #payment-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 32px;
+            max-width: 460px;
+            width: 100%;
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        #payment-modal.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        /* ====== BTN ====== */
+        .btn-lime {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--lime);
+            color: var(--dark);
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 14px 28px;
+            border-radius: 100px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 8px 32px rgba(200,241,53,0.2);
+            text-decoration: none;
+        }
+        .btn-lime:hover { background: #d6fc3a; transform: translateY(-1px); box-shadow: 0 12px 40px rgba(200,241,53,0.3); }
+        .btn-lime:active { transform: scale(0.97); }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: transparent;
+            color: #e8eaec;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 13px 28px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-ghost:hover { border-color: rgba(200,241,53,0.4); color: var(--lime); }
+
+        /* ====== STAT NUMBERS ====== */
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .anim-fade-up { animation: fadeUp 0.8s ease both; }
+        .anim-delay-1 { animation-delay: 0.1s; }
+        .anim-delay-2 { animation-delay: 0.2s; }
+        .anim-delay-3 { animation-delay: 0.3s; }
+        .anim-delay-4 { animation-delay: 0.4s; }
+        .float { animation: float 6s ease-in-out infinite; }
+
+        .pulse-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--lime);
+            animation: pulse-ring 2s ease-out infinite;
+        }
+
+        /* ====== SECTION DIVIDER ====== */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        /* ====== RADIO PICKUP ====== */
+        .pickup-option {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pickup-option:hover { border-color: rgba(200,241,53,0.3); }
+        .pickup-option.selected { border-color: var(--lime); background: rgba(200,241,53,0.05); }
+
+        /* ====== STICKY REGISTER BAR ====== */
+        #sticky-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            z-index: 99;
+            transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+            width: calc(100% - 40px);
+            max-width: 500px;
+        }
+        #sticky-bar.visible { transform: translateX(-50%) translateY(0); }
+
+        /* ====== GALLERY ====== */
+        .gallery-track {
+            display: flex;
+            gap: 16px;
+            animation: ticker 30s linear infinite;
+        }
+        .gallery-track:hover { animation-play-state: paused; }
+        .gallery-item {
+            flex-shrink: 0;
+            width: 280px;
+            height: 200px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+        .gallery-item:hover img { transform: scale(1.06); }
+
+        /* ====== SPONSOR LOGO ====== */
+        .sponsor-pill {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: #4b5563;
+            transition: all 0.3s;
+        }
+        .sponsor-pill:hover { border-color: rgba(200,241,53,0.3); color: var(--lime); }
+
+        /* ====== MOBILE MENU ====== */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        #mobile-menu.open { max-height: 500px; }
+
+        /* ====== STEP INDICATOR ====== */
+        .step-dot {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--lime);
+            color: var(--dark);
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ====== PAYMENT OPTION ====== */
+        .pay-opt {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #9ca3af;
+        }
+        .pay-opt:hover { border-color: var(--lime); color: var(--lime); }
+        .pay-opt i { font-size: 1.4rem; color: var(--lime); }
+
+        /* Progress */
+        @keyframes fillBar {
+            from { width: 0; }
+        }
+
+        /* ====== TYPING TEXT ====== */
+        .typed-text::after {
+            content: '|';
+            animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 640px) {
+            .countdown-num { font-size: 1.8rem; }
+            .countdown-box { min-width: 60px; padding: 12px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- CURSOR GLOW -->
+<div id="cursor-glow"></div>
+
+<!-- ============================================================ -->
+<!-- NAVIGATION -->
+<!-- ============================================================ -->
+<nav>
+    <div style="max-width:1200px; margin:0 auto; padding:0 24px; height:72px; display:flex; align-items:center; justify-content:space-between;">
+        
+        <!-- Logo -->
+        <a href="#" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+            <div style="width:36px; height:36px; background:var(--lime); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+                <i class="fa-solid fa-person-running" style="color:var(--dark); font-size:1rem;"></i>
+            </div>
+            <span style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:#fff; letter-spacing:-0.5px;">
+                FUN<span style="color:var(--lime)">RUSH</span><span style="color:#374151; font-size:0.75rem; margin-left:4px;">BDG</span>
+            </span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex" style="gap:32px; align-items:center;">
+            <a href="#tentang" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; font-weight:500; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Tentang</a>
+            <a href="#htm" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; font-weight:500; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">HTM</a>
+            <a href="#racepack" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; font-weight:500; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Race Pack</a>
+            <a href="#rute" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; font-weight:500; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Rute</a>
+            <a href="#faq" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; font-weight:500; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">FAQ</a>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+            <a href="#daftar" class="btn-lime hidden md:inline-flex" style="padding:10px 22px; font-size:0.8rem;">
+                Daftar Sekarang <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <button id="nav-menu-btn" class="md:hidden" style="background:var(--card); border:1px solid var(--border); border-radius:10px; width:40px; height:40px; color:#e8eaec; cursor:pointer; font-size:1rem;">
+                <i class="fa-solid fa-bars" id="nav-menu-icon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" style="border-top:1px solid var(--border);">
+        <div style="padding:20px 24px; display:flex; flex-direction:column; gap:8px;">
+            <a href="#tentang" class="mobile-nav-link" style="color:#9ca3af; text-decoration:none; font-size:0.9rem; font-weight:500; padding:10px 12px; border-radius:10px; transition:all 0.2s;">Tentang</a>
+            <a href="#htm" class="mobile-nav-link" style="color:#9ca3af; text-decoration:none; font-size:0.9rem; font-weight:500; padding:10px 12px; border-radius:10px; transition:all 0.2s;">HTM</a>
+            <a href="#racepack" class="mobile-nav-link" style="color:#9ca3af; text-decoration:none; font-size:0.9rem; font-weight:500; padding:10px 12px; border-radius:10px; transition:all 0.2s;">Race Pack</a>
+            <a href="#rute" class="mobile-nav-link" style="color:#9ca3af; text-decoration:none; font-size:0.9rem; font-weight:500; padding:10px 12px; border-radius:10px; transition:all 0.2s;">Rute</a>
+            <a href="#faq" class="mobile-nav-link" style="color:#9ca3af; text-decoration:none; font-size:0.9rem; font-weight:500; padding:10px 12px; border-radius:10px; transition:all 0.2s;">FAQ</a>
+            <div style="padding-top:12px; border-top:1px solid var(--border);">
+                <a href="#daftar" class="btn-lime" style="width:100%; font-size:0.9rem;">Daftar Sekarang</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<!-- ============================================================ -->
+<!-- HERO SECTION -->
+<!-- ============================================================ -->
+<section style="position:relative; min-height:100vh; display:flex; align-items:center; padding-top:72px; overflow:hidden;">
+
+    <!-- Background blobs -->
+    <div class="blob" style="width:600px; height:600px; background:rgba(200,241,53,0.07); top:-100px; left:-200px;"></div>
+    <div class="blob" style="width:400px; height:400px; background:rgba(134,239,172,0.05); bottom:0; right:-100px;"></div>
+
+    <!-- Grid Lines -->
+    <div class="hero-grid-line vert" style="left:20%;"></div>
+    <div class="hero-grid-line vert" style="right:20%;"></div>
+    <div class="hero-grid-line horiz" style="top:40%;"></div>
+
+    <div style="max-width:1200px; margin:0 auto; padding:60px 24px; width:100%; position:relative; z-index:2;">
+        
+        <!-- Top Badge -->
+        <div class="anim-fade-up" style="margin-bottom:32px;">
+            <span class="glow-pill">
+                <span style="width:8px; height:8px; background:var(--lime); border-radius:50%; display:inline-block; position:relative;">
+                    <span class="pulse-ring"></span>
+                </span>
+                23 Agustus 2026 · Gedung Sate, Bandung
+            </span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;" class="hero-grid-responsive">
+            
+            <!-- Left Content -->
+            <div>
+                <h1 class="anim-fade-up anim-delay-1" style="font-size:clamp(3rem, 7vw, 5.5rem); font-weight:800; line-height:0.95; letter-spacing:-3px; margin-bottom:28px; text-transform:uppercase;">
+                    LET'S<br>
+                    RUN &<br>
+                    <span style="color:var(--lime); -webkit-text-stroke:0px;">FEEL THE</span><br>
+                    <span style="color:var(--lime);">RUSH!</span>
+                </h1>
+
+                <p class="anim-fade-up anim-delay-2" style="color:#6b7280; font-size:1rem; line-height:1.7; max-width:420px; margin-bottom:36px;">
+                    Event lari paling seru di Bandung 2026. Susuri jalanan estetik, landmark bersejarah, dan rasakan semangat Kota Kembang di pagi hari bersama 3.000 pelari!
+                </p>
+
+                <!-- Info Badges Row -->
+                <div class="anim-fade-up anim-delay-2" style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:36px;">
+                    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 16px; text-align:center;">
+                        <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:#fff;">Agustus 23</div>
+                        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; margin-top:2px;">Tanggal</div>
+                    </div>
+                    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 16px; text-align:center;">
+                        <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:#fff;">Gedung Sate</div>
+                        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; margin-top:2px;">Lokasi</div>
+                    </div>
+                    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 16px; text-align:center;">
+                        <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:var(--lime);">3.000 Slot</div>
+                        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; margin-top:2px;">Peserta</div>
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <div class="anim-fade-up anim-delay-3" style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a href="#daftar" class="btn-lime">
+                        Amankan Tiket <i class="fa-solid fa-ticket"></i>
+                    </a>
+                    <a href="#htm" class="btn-ghost">
+                        Lihat Kategori
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Countdown + Visual Card -->
+            <div class="anim-fade-up anim-delay-3 float hero-right-col">
+                <!-- Image Card -->
+                <div style="position:relative; border-radius:28px; overflow:hidden; border:1px solid var(--border); aspect-ratio:4/3; margin-bottom:20px;">
+                    <img src="https://images.squarespace-cdn.com/content/v1/5df83f8141354e5d8dab3744/a7b02d4f-9f08-4c95-9911-72c36d226add/IMG_9398.jpg" 
+                         alt="Fun Rush Runners" style="width:100%; height:100%; object-fit:cover;">
+                    <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(10,13,15,0.7), transparent 50%);"></div>
+                    <!-- Floating badge on image -->
+                    <div style="position:absolute; top:16px; left:16px; background:rgba(10,13,15,0.8); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:12px; padding:10px 14px; display:flex; align-items:center; gap:10px;">
+                        <i class="fa-brands fa-instagram" style="color:var(--lime);"></i>
+                        <span style="font-size:0.75rem; font-weight:600; color:#e8eaec;">@funrush.bdg</span>
+                    </div>
+                    <div style="position:absolute; bottom:16px; left:16px; right:16px; background:rgba(10,13,15,0.75); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:14px; padding:12px 16px;">
+                        <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:var(--lime); font-weight:700; margin-bottom:4px;">Slot Terdaftar</div>
+                        <div class="slot-bar">
+                            <div class="slot-fill" id="hero-slot-bar" style="width:0%; animation:fillBar 1.5s 0.5s ease forwards;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:0.7rem; color:#6b7280;">
+                            <span id="slots-filled-text">Memuat...</span>
+                            <span>3.000 total</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Countdown Timer -->
+                <div style="background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px 24px;">
+                    <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; font-weight:700; margin-bottom:16px; text-align:center;">⏱ Hitung Mundur Ke Hari-H</div>
+                    <div style="display:flex; gap:10px; justify-content:center;" id="countdown-container">
+                        <div class="countdown-box">
+                            <span class="countdown-num" id="cd-days">--</span>
+                            <span class="countdown-label">Hari</span>
+                        </div>
+                        <div style="display:flex; align-items:center; font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--lime); padding-bottom:18px;">:</div>
+                        <div class="countdown-box">
+                            <span class="countdown-num" id="cd-hours">--</span>
+                            <span class="countdown-label">Jam</span>
+                        </div>
+                        <div style="display:flex; align-items:center; font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--lime); padding-bottom:18px;">:</div>
+                        <div class="countdown-box">
+                            <span class="countdown-num" id="cd-mins">--</span>
+                            <span class="countdown-label">Menit</span>
+                        </div>
+                        <div style="display:flex; align-items:center; font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--lime); padding-bottom:18px;">:</div>
+                        <div class="countdown-box">
+                            <span class="countdown-num" id="cd-secs">--</span>
+                            <span class="countdown-label">Detik</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PARTICIPANT TICKER  -->
+<!-- ============================================================ -->
+<div style="background:var(--lime); padding:14px 0; overflow:hidden; position:relative; z-index:2;">
+    <div class="ticker-track" id="ticker">
+        <!-- filled by JS -->
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- STATS SECTION -->
+<!-- ============================================================ -->
+<section id="tentang" style="padding:80px 24px;">
+    <div style="max-width:1200px; margin:0 auto;">
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:24px;" class="stats-grid-responsive">
+            <div style="padding:32px 24px; border:1px solid var(--border); border-radius:24px; background:var(--card);">
+                <div class="stat-num" style="color:var(--lime);">3.000+</div>
+                <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; margin-top:8px; font-weight:600;">Target Pelari</div>
+            </div>
+            <div style="padding:32px 24px; border:1px solid var(--border); border-radius:24px; background:var(--card);">
+                <div class="stat-num" style="color:#fff;">2</div>
+                <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; margin-top:8px; font-weight:600;">Kategori Lari</div>
+            </div>
+            <div style="padding:32px 24px; border:1px solid var(--border); border-radius:24px; background:var(--card);">
+                <div class="stat-num" style="color:var(--lime);">10+</div>
+                <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; margin-top:8px; font-weight:600;">Hiburan & Musik</div>
+            </div>
+            <div style="padding:32px 24px; border:1px solid var(--border); border-radius:24px; background:var(--card);">
+                <div class="stat-num" style="color:#fff;">Rp 15jt</div>
+                <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; margin-top:8px; font-weight:600;">Doorprise</div>
+            </div>
+        </div>
+
+        <!-- Event Story -->
+        <div style="margin-top:64px; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center;" class="story-grid-responsive">
+            <div>
+                <span class="glow-pill" style="margin-bottom:20px; display:inline-flex;">Tentang Event</span>
+                <h2 style="font-size:clamp(2rem, 4vw, 3rem); font-weight:800; line-height:1.1; letter-spacing:-2px; margin-top:16px; margin-bottom:20px; text-transform:uppercase;">
+                    Lari Santai<br>Menyusuri<br><span style="color:var(--lime);">Kota Kembang</span>
+                </h2>
+                <p style="color:#6b7280; line-height:1.8; margin-bottom:16px;">
+                    Fun Rush Bandung 2026 adalah ajang lari rekreatif yang mempertemukan ribuan pelari dari seluruh penjuru nusantara di jantung Kota Bandung. Bukan sekadar lari biasa — ini adalah festival olahraga, budaya, dan komunitas.
+                </p>
+                <p style="color:#6b7280; line-height:1.8;">
+                    Nikmati rute ikonik melewati Gedung Sate, Jalan Braga, dan Asia Afrika yang bersejarah. Didukung hiburan musik lokal, booth kuliner, dan merchandise eksklusif.
+                </p>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="benefit-card" style="padding:24px;">
+                    <div class="benefit-icon" style="margin-bottom:16px;"><i class="fa-solid fa-route"></i></div>
+                    <div style="font-weight:700; margin-bottom:8px;">Rute Estetik</div>
+                    <div style="font-size:0.85rem; color:#6b7280;">Melewati landmark bersejarah Bandung yang indah</div>
+                </div>
+                <div class="benefit-card" style="padding:24px;">
+                    <div class="benefit-icon" style="margin-bottom:16px;"><i class="fa-solid fa-music"></i></div>
+                    <div style="font-weight:700; margin-bottom:8px;">Live Music</div>
+                    <div style="font-size:0.85rem; color:#6b7280;">Panggung hiburan artis lokal Bandung terbaik</div>
+                </div>
+                <div class="benefit-card" style="padding:24px;">
+                    <div class="benefit-icon" style="margin-bottom:16px;"><i class="fa-solid fa-camera"></i></div>
+                    <div style="font-weight:700; margin-bottom:8px;">Official Photo</div>
+                    <div style="font-size:0.85rem; color:#6b7280;">Tim fotografer profesional di sepanjang rute</div>
+                </div>
+                <div class="benefit-card" style="padding:24px;">
+                    <div class="benefit-icon" style="margin-bottom:16px;"><i class="fa-solid fa-utensils"></i></div>
+                    <div style="font-weight:700; margin-bottom:8px;">Food Festival</div>
+                    <div style="font-size:0.85rem; color:#6b7280;">30+ booth kuliner dan minuman segar khas Bandung</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- GALLERY STRIP -->
+<!-- ============================================================ -->
+<section style="padding:60px 0; overflow:hidden;">
+    <div style="max-width:1200px; margin:0 auto; padding:0 24px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="font-size:0.75rem; text-transform:uppercase; letter-spacing:3px; color:#6b7280; font-weight:700;">Galeri Pelari 🏃</h3>
+        <a href="https://www.instagram.com/funrush.bdg" target="_blank" style="color:var(--lime); font-size:0.8rem; font-weight:600; text-decoration:none;">@funrush.bdg →</a>
+    </div>
+    <div style="overflow:hidden; position:relative;">
+        <div class="gallery-track" id="gallery-track">
+            <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/5df83f8141354e5d8dab3744/a7b02d4f-9f08-4c95-9911-72c36d226add/IMG_9398.jpg" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?w=400&h=300&fit=crop" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&h=300&fit=crop" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1502904550040-7534597429ae?w=400&h=300&fit=crop" alt="bandung"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=400&h=300&fit=crop" alt="run"></div>
+            <!-- Duplicated for seamless loop -->
+            <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/5df83f8141354e5d8dab3744/a7b02d4f-9f08-4c95-9911-72c36d226add/IMG_9398.jpg" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?w=400&h=300&fit=crop" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&h=300&fit=crop" alt="run"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1502904550040-7534597429ae?w=400&h=300&fit=crop" alt="bandung"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=400&h=300&fit=crop" alt="run"></div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- HTM / TIKET -->
+<!-- ============================================================ -->
+<section id="htm" style="padding:80px 24px;">
+    <div style="max-width:1200px; margin:0 auto;">
+        
+        <div style="text-align:center; margin-bottom:56px;">
+            <span class="glow-pill" style="margin-bottom:20px; display:inline-flex;">Kategori & Harga</span>
+            <h2 style="font-size:clamp(2rem, 4vw, 3.5rem); font-weight:800; letter-spacing:-2px; margin-top:16px; text-transform:uppercase;">
+                Pilih <span style="color:var(--lime);">Tiketmu</span>
+            </h2>
+            <p style="color:#6b7280; max-width:480px; margin:16px auto 0; font-size:0.95rem;">Dua kategori untuk semua level pelari. Fasilitas premium di setiap kategori!</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; max-width:900px; margin:0 auto;" class="ticket-grid-responsive">
+            
+            <!-- 5K TICKET -->
+            <div class="ticket" style="padding:32px;">
+                <div class="ticket-notch left"></div>
+                <div class="ticket-notch right"></div>
+                
+                <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:24px;">
+                    <div>
+                        <span style="background:rgba(200,241,53,0.1); color:var(--lime); font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; padding:4px 12px; border-radius:100px;">Fun Run</span>
+                    </div>
+                    <div style="background:var(--lime); color:var(--dark); font-family:'Syne',sans-serif; font-size:0.65rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; padding:4px 10px; border-radius:6px;">Populer</div>
+                </div>
+
+                <h3 style="font-size:2rem; font-weight:800; letter-spacing:-1px; margin-bottom:4px;">5K</h3>
+                <p style="color:#6b7280; font-size:0.85rem; margin-bottom:24px;">Cocok untuk pemula, keluarga & komunitas kasual.</p>
+
+                <div style="padding:20px 0; border-top:1px dashed rgba(255,255,255,0.08); border-bottom:1px dashed rgba(255,255,255,0.08); margin-bottom:24px;">
+                    <div style="font-family:'Syne',sans-serif; font-size:2.5rem; font-weight:800; color:var(--lime);">Rp 175.000</div>
+                    <div style="color:#6b7280; font-size:0.8rem; margin-top:4px;">per slot peserta</div>
+                </div>
+
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:28px;">
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:var(--lime); font-size:0.75rem; width:16px;"></i> Official Dry-Fit Jersey
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:var(--lime); font-size:0.75rem; width:16px;"></i> Premium Finisher Medal
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:var(--lime); font-size:0.75rem; width:16px;"></i> BIB Number Resmi
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:var(--lime); font-size:0.75rem; width:16px;"></i> Hydration & Refreshment
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:var(--lime); font-size:0.75rem; width:16px;"></i> Voucher Sponsor & Doorprise
+                    </li>
+                </ul>
+
+                <!-- Slot Progress -->
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:8px;">
+                        <span style="color:#6b7280;">Slot tersedia</span>
+                        <span style="color:var(--lime); font-weight:700;">1.847 / 2.000</span>
+                    </div>
+                    <div class="slot-bar">
+                        <div class="slot-fill" style="width:92%; animation:fillBar 1.5s 0.3s ease forwards;"></div>
+                    </div>
+                    <div style="font-size:0.7rem; color:#ef4444; margin-top:6px; font-weight:600;">🔥 Hampir penuh! Sisa 153 slot</div>
+                </div>
+
+                <button onclick="selectCategoryAndScroll('5k')" class="btn-lime" style="width:100%;">
+                    Pilih Kategori Ini <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- 10K TICKET -->
+            <div class="ticket" style="padding:32px;">
+                <div class="ticket-notch left"></div>
+                <div class="ticket-notch right"></div>
+
+                <div style="margin-bottom:24px;">
+                    <span style="background:rgba(134,239,172,0.1); color:#86efac; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; padding:4px 12px; border-radius:100px;">Challenge</span>
+                </div>
+
+                <h3 style="font-size:2rem; font-weight:800; letter-spacing:-1px; margin-bottom:4px;">10K</h3>
+                <p style="color:#6b7280; font-size:0.85rem; margin-bottom:24px;">Untuk pelari serius dengan chip timing resmi.</p>
+
+                <div style="padding:20px 0; border-top:1px dashed rgba(255,255,255,0.08); border-bottom:1px dashed rgba(255,255,255,0.08); margin-bottom:24px;">
+                    <div style="font-family:'Syne',sans-serif; font-size:2.5rem; font-weight:800; color:#86efac;">Rp 250.000</div>
+                    <div style="color:#6b7280; font-size:0.8rem; margin-top:4px;">per slot peserta</div>
+                </div>
+
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:28px;">
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:#86efac; font-size:0.75rem; width:16px;"></i> Premium Active Jersey
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:#86efac; font-size:0.75rem; width:16px;"></i> Special Edition Finisher Medal
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:#86efac; font-size:0.75rem; width:16px;"></i> BIB + RFID Timing Chip
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:#86efac; font-size:0.75rem; width:16px;"></i> Refreshment Istimewa
+                    </li>
+                    <li style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:#d1d5db;">
+                        <i class="fa-solid fa-check" style="color:#86efac; font-size:0.75rem; width:16px;"></i> Asuransi Medis Proteksi
+                    </li>
+                </ul>
+
+                <!-- Slot Progress -->
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:8px;">
+                        <span style="color:#6b7280;">Slot tersedia</span>
+                        <span style="color:#86efac; font-weight:700;">682 / 1.000</span>
+                    </div>
+                    <div class="slot-bar">
+                        <div class="slot-fill" style="width:68%; background:linear-gradient(90deg,#86efac,#4ade80); animation:fillBar 1.5s 0.5s ease forwards;"></div>
+                    </div>
+                    <div style="font-size:0.7rem; color:#6b7280; margin-top:6px; font-weight:600;">Masih tersedia 318 slot</div>
+                </div>
+
+                <button onclick="selectCategoryAndScroll('10k')" class="btn-ghost" style="width:100%;">
+                    Pilih Kategori Ini <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Early bird note -->
+        <div style="text-align:center; margin-top:32px; background:rgba(200,241,53,0.04); border:1px solid rgba(200,241,53,0.12); border-radius:16px; padding:16px 24px; max-width:600px; margin:32px auto 0;">
+            <i class="fa-solid fa-bolt" style="color:var(--lime); margin-right:8px;"></i>
+            <span style="font-size:0.85rem; color:#d1d5db; font-weight:500;">
+                <strong style="color:var(--lime);">Early Bird berakhir 30 Juni 2026!</strong> Setelah itu harga naik 20%. Daftar sekarang!
+            </span>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- RACE PACK -->
+<!-- ============================================================ -->
+<section id="racepack" style="padding:80px 24px;">
+    <div style="max-width:1200px; margin:0 auto;">
+        
+        <div style="display:flex; justify-content:space-between; align-items:end; margin-bottom:56px; flex-wrap:gap;" class="section-header-responsive">
+            <div>
+                <span class="glow-pill" style="margin-bottom:16px; display:inline-flex;">Fasilitas</span>
+                <h2 style="font-size:clamp(2rem, 4vw, 3.5rem); font-weight:800; letter-spacing:-2px; margin-top:16px; text-transform:uppercase; line-height:1.05;">
+                    Race Pack<br><span style="color:var(--lime);">Premium</span>
+                </h2>
+            </div>
+            <p style="color:#6b7280; max-width:360px; font-size:0.9rem; line-height:1.7;">Perlengkapan eksklusif siap dibagikan saat pengambilan racepack kepada seluruh peserta terdaftar.</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px;" class="racepack-grid-responsive">
+            
+            <!-- Jersey -->
+            <div class="benefit-card">
+                <div style="height:180px; overflow:hidden; position:relative;">
+                    <img src="http://www.vizari.com/cdn/shop/files/11_293fac0c-6977-46a5-b32c-6c95cb5e72c3_1200x1200.jpg?v=1762457404" 
+                         alt="Jersey" style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s;">
+                    <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(17,21,25,0.8), transparent 50%);"></div>
+                </div>
+                <div style="padding:20px;">
+                    <div class="benefit-icon" style="margin-bottom:12px; width:40px; height:40px; font-size:1rem;"><i class="fa-solid fa-shirt"></i></div>
+                    <h4 style="font-weight:700; margin-bottom:6px;">Dry-Fit Jersey</h4>
+                    <p style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Kaos olahraga premium, ringan, bernapas, cepat kering. Desain ikonik khas Bandung.</p>
+                </div>
+            </div>
+
+            <!-- Medal -->
+            <div class="benefit-card">
+                <div style="height:180px; overflow:hidden; position:relative;">
+                    <img src="https://static-oss.gs-souvenir.com/web/public/picStore/20260429/20260429YcY7kG/Custom_Running_Medals.jpg?x-oss-process=image%2Fformat%2Cwebp%2Fquality%2Cq_90" 
+                         alt="Medal" style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s;">
+                    <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(17,21,25,0.8), transparent 50%);"></div>
+                </div>
+                <div style="padding:20px;">
+                    <div class="benefit-icon" style="margin-bottom:12px; width:40px; height:40px; font-size:1rem;"><i class="fa-solid fa-medal"></i></div>
+                    <h4 style="font-weight:700; margin-bottom:6px;">Finisher Medal</h4>
+                    <p style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Medali logam solid premium bagi setiap pelari yang berhasil melintas garis finish.</p>
+                </div>
+            </div>
+
+            <!-- Hydration -->
+            <div class="benefit-card">
+                <div style="height:180px; background:linear-gradient(135deg,#0a1628,#111519); display:flex; align-items:center; justify-content:center; position:relative;">
+                    <i class="fa-solid fa-bottle-water" style="color:var(--lime); font-size:4rem; opacity:0.7;"></i>
+                </div>
+                <div style="padding:20px;">
+                    <div class="benefit-icon" style="margin-bottom:12px; width:40px; height:40px; font-size:1rem;"><i class="fa-solid fa-droplet"></i></div>
+                    <h4 style="font-weight:700; margin-bottom:6px;">Hydration Point</h4>
+                    <p style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Air minum, isotonik, dan buah segar di setiap titik water station sepanjang rute.</p>
+                </div>
+            </div>
+
+            <!-- Goodie Bag -->
+            <div class="benefit-card">
+                <div style="height:180px; overflow:hidden; position:relative;">
+                    <img src="https://pro1raceparts.com.au/wp-content/uploads/2024/10/Pro1-Speedway-Sfi-Suit-Package-Race-Bag.jpg" 
+                         alt="Goodie Bag" style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s;">
+                    <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(17,21,25,0.8), transparent 50%);"></div>
+                </div>
+                <div style="padding:20px;">
+                    <div class="benefit-icon" style="margin-bottom:12px; width:40px; height:40px; font-size:1rem;"><i class="fa-solid fa-bag-shopping"></i></div>
+                    <h4 style="font-weight:700; margin-bottom:6px;">Exclusive Goodie Bag</h4>
+                    <p style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Tas premium berisi BIB resmi, souvenir, produk kesehatan, dan voucher spesial.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- RUTE -->
+<!-- ============================================================ -->
+<section id="rute" style="padding:80px 24px;">
+    <div style="max-width:1200px; margin:0 auto; display:grid; grid-template-columns:5fr 7fr; gap:60px; align-items:center;" class="route-grid-responsive">
+        
+        <!-- Left -->
+        <div>
+            <span class="glow-pill" style="margin-bottom:20px; display:inline-flex;">Rute Event</span>
+            <h2 style="font-size:clamp(2rem, 4vw, 3rem); font-weight:800; letter-spacing:-2px; margin-top:16px; margin-bottom:20px; text-transform:uppercase; line-height:1.05;">
+                Jalanan Ikonik<br><span style="color:var(--lime);">Kota Kembang</span>
+            </h2>
+            <p style="color:#6b7280; line-height:1.8; margin-bottom:36px;">
+                Rute dirancang khusus melewati arsitektur kolonial bersejarah dan landmark paling ikonik di Bandung.
+            </p>
+
+            <!-- Route Steps -->
+            <div style="position:relative; padding-left:40px;">
+                <div class="route-line"></div>
+
+                <div style="margin-bottom:28px; position:relative;">
+                    <div class="step-dot" style="position:absolute; left:-40px; top:0;">1</div>
+                    <div style="background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px;">
+                        <div style="font-weight:700; margin-bottom:4px; font-size:0.95rem;">START: Gedung Sate</div>
+                        <div style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Titik kumpul utama dan start lari pagi yang dikelilingi taman hijau Gasibu.</div>
+                        <div style="margin-top:10px; display:flex; gap:8px;">
+                            <span style="background:rgba(200,241,53,0.08); color:var(--lime); font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 8px; border-radius:6px;">05:30 WIB</span>
+                            <span style="background:rgba(200,241,53,0.08); color:var(--lime); font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 8px; border-radius:6px;">Flag Off</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:28px; position:relative;">
+                    <div class="step-dot" style="position:absolute; left:-40px; top:0;">2</div>
+                    <div style="background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px;">
+                        <div style="font-weight:700; margin-bottom:4px; font-size:0.95rem;">Jalan Braga & Asia Afrika</div>
+                        <div style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Berlari di trotoar estetik dengan jajaran bangunan art deco era kolonial Belanda.</div>
+                        <div style="margin-top:10px;">
+                            <span style="background:rgba(200,241,53,0.08); color:var(--lime); font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 8px; border-radius:6px;">Water Station & Photo Point</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="position:relative;">
+                    <div class="step-dot" style="position:absolute; left:-40px; top:0;">3</div>
+                    <div style="background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px;">
+                        <div style="font-weight:700; margin-bottom:4px; font-size:0.95rem;">FINISH: Plaza Gedung Sate</div>
+                        <div style="font-size:0.8rem; color:#6b7280; line-height:1.6;">Garis finish dengan pengalungan medali, panggung festival musik, dan pesta kuliner.</div>
+                        <div style="margin-top:10px;">
+                            <span style="background:rgba(134,239,172,0.08); color:#86efac; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 8px; border-radius:6px;">🎉 Festival Area</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Map -->
+        <div>
+            <div style="border:1px solid var(--border); border-radius:28px; overflow:hidden; aspect-ratio:16/10; position:relative;">
+                <img src="https://i.ytimg.com/vi/pOnyWPoZP40/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLBigWSm5XlFBCwbpeD3sMR3TztF3w" 
+                     alt="Rute Bandung" style="width:100%; height:100%; object-fit:cover;">
+                <div style="position:absolute; inset:0; background:rgba(10,13,15,0.5);"></div>
+                <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
+                    <div style="background:rgba(10,13,15,0.85); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:20px; padding:24px 28px; max-width:320px; text-align:center;">
+                        <i class="fa-solid fa-map-location-dot" style="color:var(--lime); font-size:2.5rem; margin-bottom:12px; display:block;"></i>
+                        <h4 style="font-weight:700; margin-bottom:8px;">Peta Rute GPX Diunggah Segera</h4>
+                        <p style="color:#6b7280; font-size:0.8rem; line-height:1.6;">Peta rute lengkap, titik medis, dan water station dikirim via email ke peserta terdaftar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini stats bawah map -->
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px;">
+                <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center;">
+                    <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:var(--lime);">5 KM</div>
+                    <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; margin-top:4px;">Fun Run</div>
+                </div>
+                <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center;">
+                    <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:#86efac;">10 KM</div>
+                    <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; margin-top:4px;">Challenge</div>
+                </div>
+                <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center;">
+                    <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:#fff;">3</div>
+                    <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; margin-top:4px;">Water Station</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- REGISTRATION FORM -->
+<!-- ============================================================ -->
+<section id="daftar" style="padding:80px 24px; position:relative; overflow:hidden;">
+    <div class="blob" style="width:500px; height:500px; background:rgba(200,241,53,0.05); top:50%; left:50%; transform:translate(-50%,-50%);"></div>
+    
+    <div style="max-width:680px; margin:0 auto; position:relative; z-index:2;">
+        
+        <div style="text-align:center; margin-bottom:48px;">
+            <span class="glow-pill" style="margin-bottom:16px; display:inline-flex;">Registrasi</span>
+            <h2 style="font-size:clamp(2rem, 4vw, 3.5rem); font-weight:800; letter-spacing:-2px; margin-top:16px; text-transform:uppercase;">
+                Formulir <span style="color:var(--lime);">Pendaftaran</span>
+            </h2>
+            <p style="color:#6b7280; margin-top:12px; font-size:0.9rem;">Amankan slotmu sekarang. Mudah, cepat, dan aman.</p>
+        </div>
+
+        <!-- Form -->
+        <form id="registrationForm" onsubmit="handleRegistration(event)" style="background:var(--card); border:1px solid var(--border); border-radius:28px; padding:36px;">
+            
+            <!-- Step indicator -->
+            <div style="display:flex; gap:0; margin-bottom:36px; position:relative;">
+                <div style="position:absolute; top:15px; left:0; right:0; height:2px; background:var(--border); z-index:0;"></div>
+                <div style="position:absolute; top:15px; left:0; width:50%; height:2px; background:var(--lime); z-index:1; transition:width 0.3s;" id="form-step-bar"></div>
+                <div style="display:flex; justify-content:space-between; width:100%; position:relative; z-index:2;">
+                    <div style="text-align:center;">
+                        <div class="step-dot" id="step-dot-1">1</div>
+                        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; color:var(--lime); margin-top:6px; font-weight:700;">Data Diri</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div class="step-dot" id="step-dot-2" style="background:var(--card2); color:#6b7280;">2</div>
+                        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; color:#6b7280; margin-top:6px; font-weight:700;" id="step-label-2">Pilihan</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div class="step-dot" id="step-dot-3" style="background:var(--card2); color:#6b7280;">3</div>
+                        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; color:#6b7280; margin-top:6px; font-weight:700;" id="step-label-3">Bayar</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div id="form-step-1">
+                <div style="margin-bottom:20px;">
+                    <label class="form-label">Nama Lengkap (sesuai KTP/SIM)</label>
+                    <input type="text" id="reg-name" class="form-input" placeholder="Contoh: Rizky Pratama" required>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;" class="form-2col-responsive">
+                    <div>
+                        <label class="form-label">Email Aktif</label>
+                        <input type="email" id="reg-email" class="form-input" placeholder="nama@email.com" required>
+                        <span style="font-size:0.7rem; color:#6b7280; margin-top:6px; display:block;">E-Ticket dikirim ke email ini.</span>
+                    </div>
+                    <div>
+                        <label class="form-label">Nomor WhatsApp</label>
+                        <input type="tel" id="reg-phone" class="form-input" placeholder="081234567890" required>
+                        <span style="font-size:0.7rem; color:#6b7280; margin-top:6px; display:block;">Untuk konfirmasi & notifikasi event.</span>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;" class="form-2col-responsive">
+                    <div>
+                        <label class="form-label">Jenis Kelamin</label>
+                        <select id="reg-gender" class="form-input" required>
+                            <option value="" disabled selected>-- Pilih --</option>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Tanggal Lahir</label>
+                        <input type="date" id="reg-dob" class="form-input" required>
+                    </div>
+                </div>
+
+                <button type="button" onclick="nextStep()" class="btn-lime" style="width:100%; margin-top:24px;">
+                    Lanjut ke Pilihan <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="form-step-2" style="display:none;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;" class="form-2col-responsive">
+                    <div>
+                        <label class="form-label">Kategori Lari</label>
+                        <select id="reg-category" onchange="updatePrice()" class="form-input" required>
+                            <option value="" disabled selected>-- Pilih Kategori --</option>
+                            <option value="5k">5K Fun Run (Rp 175.000)</option>
+                            <option value="10k">10K Run Challenge (Rp 250.000)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Ukuran Jersey</label>
+                        <select id="reg-size" class="form-input" required>
+                            <option value="" disabled selected>-- Pilih Ukuran --</option>
+                            <option value="XS">XS — Dada 44 cm</option>
+                            <option value="S">S — Dada 47 cm</option>
+                            <option value="M">M — Dada 50 cm</option>
+                            <option value="L">L — Dada 53 cm</option>
+                            <option value="XL">XL — Dada 56 cm</option>
+                            <option value="XXL">XXL — Dada 59 cm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:20px;">
+                    <label class="form-label">Pengambilan Race Pack</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px;" class="form-2col-responsive">
+                        <label class="pickup-option selected" id="pickup-label-ambil" onclick="selectPickup('ambil-sendiri')">
+                            <input type="radio" name="racepack-pickup" value="ambil-sendiri" checked style="display:none;">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                                <i class="fa-solid fa-store" style="color:var(--lime);"></i>
+                                <span style="font-weight:700; font-size:0.85rem;">Ambil Sendiri</span>
+                            </div>
+                            <span style="font-size:0.75rem; color:#6b7280;">Plaza Gasibu, 21–22 Agt 2026 (Gratis)</span>
+                        </label>
+                        <label class="pickup-option" id="pickup-label-kirim" onclick="selectPickup('kirim-rumah')">
+                            <input type="radio" name="racepack-pickup" value="kirim-rumah" style="display:none;">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                                <i class="fa-solid fa-truck" style="color:#6b7280;"></i>
+                                <span style="font-weight:700; font-size:0.85rem;">Kirim ke Rumah</span>
+                            </div>
+                            <span style="font-size:0.75rem; color:#6b7280;">Se-Indonesia (+ Rp 35.000)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="address-container" style="display:none; margin-bottom:20px;">
+                    <label class="form-label">Alamat Pengiriman Lengkap</label>
+                    <textarea id="reg-address" class="form-input" rows="3" placeholder="Jalan, nomor, RT/RW, kelurahan, kecamatan, kota, provinsi, kode pos..." style="resize:none;"></textarea>
+                </div>
+
+                <div style="background:rgba(200,241,53,0.04); border:1px solid rgba(200,241,53,0.12); border-radius:16px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:1.5px; color:#6b7280; font-weight:700; margin-bottom:4px;">Total Pembayaran</div>
+                        <div id="total-price-display" style="font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--lime);">Rp 0</div>
+                    </div>
+                    <div style="font-size:0.75rem; color:#6b7280; text-align:right; line-height:1.6;">Harga sudah termasuk<br>semua fasilitas race pack</div>
+                </div>
+
+                <div style="display:flex; gap:12px;">
+                    <button type="button" onclick="prevStep()" class="btn-ghost" style="flex:1;">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali
+                    </button>
+                    <button type="submit" class="btn-lime" style="flex:2;">
+                        Daftar & Bayar <i class="fa-solid fa-lock"></i>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- FAQ -->
+<!-- ============================================================ -->
+<section id="faq" style="padding:80px 24px;">
+    <div style="max-width:760px; margin:0 auto;">
+        
+        <div style="text-align:center; margin-bottom:56px;">
+            <span class="glow-pill" style="margin-bottom:16px; display:inline-flex;">FAQ</span>
+            <h2 style="font-size:clamp(2rem, 4vw, 3.5rem); font-weight:800; letter-spacing:-2px; margin-top:16px; text-transform:uppercase;">
+                Pertanyaan <span style="color:var(--lime);">Populer</span>
+            </h2>
+        </div>
+
+        <div style="background:var(--card); border:1px solid var(--border); border-radius:24px; overflow:hidden;">
+            
+            <div class="faq-item">
+                <button onclick="toggleFaq(1)" style="width:100%; padding:20px 24px; background:none; border:none; color:#e8eaec; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;">
+                    <span>Kapan dan di mana pengambilan racepack?</span>
+                    <i id="faq-icon-1" class="fa-solid fa-plus" style="color:var(--lime); flex-shrink:0; margin-left:16px; transition:transform 0.3s;"></i>
+                </button>
+                <div id="faq-content-1" class="faq-content">
+                    <div style="padding:0 24px 20px; color:#9ca3af; font-size:0.88rem; line-height:1.8;">
+                        Pengambilan racepack dilakukan pada <strong style="color:#e8eaec;">21–22 Agustus 2026</strong> di Plaza Gasibu, depan Gedung Sate Bandung, pukul 10:00–20:00 WIB. Kamu juga bisa memilih opsi pengiriman ke rumah saat registrasi.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button onclick="toggleFaq(2)" style="width:100%; padding:20px 24px; background:none; border:none; color:#e8eaec; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;">
+                    <span>Apakah pemula bisa ikut berpartisipasi?</span>
+                    <i id="faq-icon-2" class="fa-solid fa-plus" style="color:var(--lime); flex-shrink:0; margin-left:16px; transition:transform 0.3s;"></i>
+                </button>
+                <div id="faq-content-2" class="faq-content">
+                    <div style="padding:0 24px 20px; color:#9ca3af; font-size:0.88rem; line-height:1.8;">
+                        Tentu! Kategori <strong style="color:#e8eaec;">5K Fun Run</strong> dirancang ramah untuk semua kalangan, termasuk pemula, keluarga, dan anak-anak. Kamu bebas berlari santai, berjalan, atau berfoto di titik estetik sepanjang rute.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button onclick="toggleFaq(3)" style="width:100%; padding:20px 24px; background:none; border:none; color:#e8eaec; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;">
+                    <span>Fasilitas apa yang tersedia di sepanjang rute?</span>
+                    <i id="faq-icon-3" class="fa-solid fa-plus" style="color:var(--lime); flex-shrink:0; margin-left:16px; transition:transform 0.3s;"></i>
+                </button>
+                <div id="faq-content-3" class="faq-content">
+                    <div style="padding:0 24px 20px; color:#9ca3af; font-size:0.88rem; line-height:1.8;">
+                        Setiap 2,5 km terdapat <strong style="color:#e8eaec;">Water Station</strong> dengan air mineral dan minuman elektrolit gratis. Tim medis paramedis, ambulans, serta fotografer profesional tersebar di titik-titik strategis sepanjang rute.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button onclick="toggleFaq(4)" style="width:100%; padding:20px 24px; background:none; border:none; color:#e8eaec; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;">
+                    <span>Bagaimana cara pembayaran tiket?</span>
+                    <i id="faq-icon-4" class="fa-solid fa-plus" style="color:var(--lime); flex-shrink:0; margin-left:16px; transition:transform 0.3s;"></i>
+                </button>
+                <div id="faq-content-4" class="faq-content">
+                    <div style="padding:0 24px 20px; color:#9ca3af; font-size:0.88rem; line-height:1.8;">
+                        Pembayaran dapat dilakukan melalui <strong style="color:#e8eaec;">Transfer Bank, GoPay, OVO, ShopeePay, LinkAja,</strong> atau <strong style="color:#e8eaec;">QRIS</strong>. E-Ticket dikirim otomatis ke email setelah konfirmasi sistem.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button onclick="toggleFaq(5)" style="width:100%; padding:20px 24px; background:none; border:none; color:#e8eaec; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;">
+                    <span>Apakah ada batas usia peserta?</span>
+                    <i id="faq-icon-5" class="fa-solid fa-plus" style="color:var(--lime); flex-shrink:0; margin-left:16px; transition:transform 0.3s;"></i>
+                </button>
+                <div id="faq-content-5" class="faq-content">
+                    <div style="padding:0 24px 20px; color:#9ca3af; font-size:0.88rem; line-height:1.8;">
+                        Kategori 5K terbuka untuk semua usia, termasuk anak-anak dengan pendampingan orang tua. Kategori 10K disarankan untuk peserta usia <strong style="color:#e8eaec;">15 tahun ke atas</strong> dalam kondisi fisik yang baik.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item" style="border-bottom:none;">
+                <button onclick="toggleFaq(6)" style="width:100%; padding:20px 24px; background:none; border:none; color:#e8eaec; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600;">
+                    <span>Apakah tiket bisa di-refund atau dipindahtangankan?</span>
+                    <i id="faq-icon-6" class="fa-solid fa-plus" style="color:var(--lime); flex-shrink:0; margin-left:16px; transition:transform 0.3s;"></i>
+                </button>
+                <div id="faq-content-6" class="faq-content">
+                    <div style="padding:0 24px 20px; color:#9ca3af; font-size:0.88rem; line-height:1.8;">
+                        Tiket bersifat <strong style="color:#e8eaec;">non-refundable</strong> namun dapat dialihkan ke peserta lain dengan menghubungi panitia maksimal <strong style="color:#e8eaec;">14 hari sebelum event</strong>. Hubungi info@funrushbandung.com untuk proses transfer tiket.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- SPONSOR -->
+<!-- ============================================================ -->
+<section style="padding:60px 24px;">
+    <div style="max-width:1200px; margin:0 auto;">
+        <div style="text-align:center; margin-bottom:36px;">
+            <p style="font-size:0.7rem; text-transform:uppercase; letter-spacing:3px; color:#4b5563; font-weight:700;">Sponsor Resmi & Mitra Event</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center;">
+            <div class="sponsor-pill">POCARI ID</div>
+            <div class="sponsor-pill">BJB BANK</div>
+            <div class="sponsor-pill">SPORTYWEAR</div>
+            <div class="sponsor-pill">BANDUNG TV</div>
+            <div class="sponsor-pill">HERO INSURANCE</div>
+            <div class="sponsor-pill">GOTO GROUP</div>
+            <div class="sponsor-pill">INDOMIE</div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- FOOTER -->
+<!-- ============================================================ -->
+<footer style="background:var(--card); border-top:1px solid var(--border); padding:64px 24px 32px;">
+    <div style="max-width:1200px; margin:0 auto;">
+        
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px;" class="footer-grid-responsive">
+            
+            <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+                    <div style="width:36px; height:36px; background:var(--lime); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+                        <i class="fa-solid fa-person-running" style="color:var(--dark);"></i>
+                    </div>
+                    <span style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:#fff;">FUN<span style="color:var(--lime);">RUSH</span><span style="color:#374151; font-size:0.75rem; margin-left:4px;">BDG</span></span>
+                </div>
+                <p style="color:#6b7280; font-size:0.85rem; line-height:1.8; max-width:280px; margin-bottom:24px;">
+                    Ajang lari rekreatif paling seru di Bandung. Olahraga, hiburan, budaya, dan komunitas dalam satu event.
+                </p>
+                <div style="display:flex; gap:10px;">
+                    <a href="https://www.instagram.com/funrush.bdg" target="_blank" style="width:38px; height:38px; background:var(--card2); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#9ca3af; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='var(--lime)'; this.style.color='var(--dark)'" onmouseout="this.style.background='var(--card2)'; this.style.color='#9ca3af'">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="#" style="width:38px; height:38px; background:var(--card2); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#9ca3af; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='var(--lime)'; this.style.color='var(--dark)'" onmouseout="this.style.background='var(--card2)'; this.style.color='#9ca3af'">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </a>
+                    <a href="#" style="width:38px; height:38px; background:var(--card2); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#9ca3af; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='var(--lime)'; this.style.color='var(--dark)'" onmouseout="this.style.background='var(--card2)'; this.style.color='#9ca3af'">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h5 style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; font-weight:700; margin-bottom:20px;">Navigasi</h5>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <a href="#tentang" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Tentang</a>
+                    <a href="#htm" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Tiket & HTM</a>
+                    <a href="#racepack" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Race Pack</a>
+                    <a href="#rute" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">Rute Lari</a>
+                    <a href="#faq" style="color:#9ca3af; text-decoration:none; font-size:0.85rem; transition:color 0.2s;" onmouseover="this.style.color='var(--lime)'" onmouseout="this.style.color='#9ca3af'">FAQ</a>
+                </div>
+            </div>
+
+            <div>
+                <h5 style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; font-weight:700; margin-bottom:20px;">Info Event</h5>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <a href="#" style="color:#9ca3af; text-decoration:none; font-size:0.85rem;">Syarat & Ketentuan</a>
+                    <a href="#" style="color:#9ca3af; text-decoration:none; font-size:0.85rem;">Kebijakan Privasi</a>
+                    <a href="#" style="color:#9ca3af; text-decoration:none; font-size:0.85rem;">Jadwal Event</a>
+                    <a href="#" style="color:#9ca3af; text-decoration:none; font-size:0.85rem;">Media Kit</a>
+                </div>
+            </div>
+
+            <div>
+                <h5 style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; font-weight:700; margin-bottom:20px;">Kontak</h5>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; align-items:start; gap:10px; font-size:0.85rem; color:#9ca3af;">
+                        <i class="fa-solid fa-phone" style="color:var(--lime); margin-top:2px;"></i>
+                        <span>+62 822-1926-2026</span>
+                    </div>
+                    <div style="display:flex; align-items:start; gap:10px; font-size:0.85rem; color:#9ca3af;">
+                        <i class="fa-solid fa-envelope" style="color:var(--lime); margin-top:2px;"></i>
+                        <span>info@funrushbandung.com</span>
+                    </div>
+                    <div style="display:flex; align-items:start; gap:10px; font-size:0.85rem; color:#9ca3af;">
+                        <i class="fa-solid fa-location-dot" style="color:var(--lime); margin-top:2px;"></i>
+                        <span>Gedung Sate, Bandung, Jawa Barat</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <p style="font-size:0.75rem; color:#4b5563;">© 2026 Fun Rush Bandung. Seluruh hak cipta dilindungi undang-undang.</p>
+            <p style="font-size:0.75rem; color:#4b5563;">Made with <span style="color:var(--lime);">♥</span> in Bandung</p>
+        </div>
+    </div>
+</footer>
+
+
+<!-- ============================================================ -->
+<!-- STICKY BOTTOM BAR (appears after scroll) -->
+<!-- ============================================================ -->
+<div id="sticky-bar">
+    <div style="background:rgba(17,21,25,0.92); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:20px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+        <div>
+            <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:0.9rem; color:#fff;">Fun Rush Bandung 2026</div>
+            <div style="font-size:0.75rem; color:#6b7280; margin-top:2px;">23 Agustus · Gedung Sate · Mulai Rp 175.000</div>
+        </div>
+        <a href="#daftar" class="btn-lime" style="padding:10px 20px; font-size:0.8rem; white-space:nowrap; flex-shrink:0;">
+            Daftar <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- PAYMENT SUCCESS MODAL -->
+<!-- ============================================================ -->
+<div id="payment-modal">
+    <div class="modal-card">
+        <button onclick="closeModal()" style="position:absolute; top:16px; right:16px; background:var(--card2); border:1px solid var(--border); border-radius:8px; width:32px; height:32px; color:#9ca3af; cursor:pointer; font-size:0.9rem; display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="width:64px; height:64px; background:rgba(200,241,53,0.1); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+                <i class="fa-solid fa-circle-check" style="color:var(--lime); font-size:1.8rem;"></i>
+            </div>
+            <h3 style="font-size:1.4rem; font-weight:800; margin-bottom:8px;">Pendaftaran Berhasil! 🎉</h3>
+            <p style="color:#6b7280; font-size:0.85rem;">Selamat <span id="modal-user-name" style="color:#e8eaec; font-weight:700;">Pelari</span>! Data kamu sudah tersimpan.</p>
+        </div>
+
+        <!-- Summary -->
+        <div style="background:var(--card2); border:1px solid var(--border); border-radius:16px; padding:16px 20px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+                <span style="color:#6b7280;">Nama</span>
+                <span id="modal-display-name" style="font-weight:600; color:#e8eaec;">—</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+                <span style="color:#6b7280;">Kategori</span>
+                <span id="modal-display-category" style="font-weight:600; color:#e8eaec;">—</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+                <span style="color:#6b7280;">Jersey</span>
+                <span id="modal-display-size" style="font-weight:600; color:#e8eaec;">—</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+                <span style="color:#6b7280;">Pengiriman</span>
+                <span id="modal-display-delivery" style="font-weight:600; color:#e8eaec;">—</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:12px 0 0; font-size:0.95rem; font-weight:700;">
+                <span style="color:#d1d5db;">Total Bayar</span>
+                <span id="modal-display-price" style="color:var(--lime); font-family:'Syne',sans-serif; font-size:1.1rem;">—</span>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <p style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#6b7280; font-weight:700; text-align:center; margin-bottom:14px;">Pilih Metode Bayar</p>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;">
+            <button class="pay-opt" onclick="showPaymentAlert('Transfer Bank')"><i class="fa-solid fa-building-columns"></i>Transfer Bank</button>
+            <button class="pay-opt" onclick="showPaymentAlert('QRIS')"><i class="fa-solid fa-qrcode"></i>QRIS</button>
+            <button class="pay-opt" onclick="showPaymentAlert('GoPay/OVO')"><i class="fa-solid fa-wallet"></i>GoPay/OVO</button>
+        </div>
+        <button onclick="closeModal()" class="btn-lime" style="width:100%;">
+            Selesaikan Pembayaran <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- TOAST NOTIFICATION -->
+<!-- ============================================================ -->
+<div id="toast" style="position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(100px); z-index:300; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 20px; font-size:0.85rem; color:#e8eaec; display:flex; align-items:center; gap:10px; transition:transform 0.3s; white-space:nowrap; box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+    <i class="fa-solid fa-circle-check" style="color:var(--lime);"></i>
+    <span id="toast-msg">Notifikasi</span>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- RESPONSIVE CSS  -->
+<!-- ============================================================ -->
+<style>
+    @media (max-width: 900px) {
+        .hero-grid-responsive { grid-template-columns: 1fr !important; gap: 40px !important; }
+        .hero-right-col { order: -1; }
+        .stats-grid-responsive { grid-template-columns: 1fr 1fr !important; }
+        .story-grid-responsive { grid-template-columns: 1fr !important; }
+        .ticket-grid-responsive { grid-template-columns: 1fr !important; }
+        .racepack-grid-responsive { grid-template-columns: 1fr 1fr !important; }
+        .route-grid-responsive { grid-template-columns: 1fr !important; }
+        .footer-grid-responsive { grid-template-columns: 1fr 1fr !important; }
+    }
+    @media (max-width: 580px) {
+        .form-2col-responsive { grid-template-columns: 1fr !important; }
+        .racepack-grid-responsive { grid-template-columns: 1fr !important; }
+        .stats-grid-responsive { grid-template-columns: 1fr 1fr !important; }
+        .footer-grid-responsive { grid-template-columns: 1fr !important; }
+        .ticket-grid-responsive { grid-template-columns: 1fr !important; }
+    }
+    @media (min-width: 768px) {
+        .hidden { display: none !important; }
+        .md\:flex { display: flex !important; }
+        .md\:inline-flex { display: inline-flex !important; }
+    }
+    @media (max-width: 767px) {
+        .md\:hidden { display: none !important; }
+    }
+</style>
+
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================================ -->
+<script>
+    // ====== CURSOR GLOW ======
+    const cursorGlow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', (e) => {
+        cursorGlow.style.left = e.clientX + 'px';
+        cursorGlow.style.top = e.clientY + 'px';
+    });
+
+    // ====== MOBILE MENU ======
+    const navMenuBtn = document.getElementById('nav-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const navMenuIcon = document.getElementById('nav-menu-icon');
+    let menuOpen = false;
+
+    navMenuBtn.addEventListener('click', () => {
+        menuOpen = !menuOpen;
+        mobileMenu.classList.toggle('open', menuOpen);
+        navMenuIcon.className = menuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            menuOpen = false;
+            mobileMenu.classList.remove('open');
+            navMenuIcon.className = 'fa-solid fa-bars';
+        });
+    });
+
+    // ====== COUNTDOWN TIMER ======
+    function updateCountdown() {
+        const target = new Date('2026-08-23T05:00:00').getTime();
+        const now = Date.now();
+        const diff = target - now;
+
+        if (diff <= 0) {
+            document.getElementById('cd-days').textContent = '00';
+            document.getElementById('cd-hours').textContent = '00';
+            document.getElementById('cd-mins').textContent = '00';
+            document.getElementById('cd-secs').textContent = '00';
+            return;
+        }
+
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2,'0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2,'0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2,'0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ====== SLOT PROGRESS ======
+    const slotsFilled = 2529;
+    const slotsTotal = 3000;
+    const pct = Math.round(slotsFilled / slotsTotal * 100);
+    setTimeout(() => {
+        const bar = document.getElementById('hero-slot-bar');
+        if (bar) bar.style.width = pct + '%';
+        const txt = document.getElementById('slots-filled-text');
+        if (txt) txt.textContent = slotsFilled.toLocaleString('id-ID') + ' terdaftar';
+    }, 300);
+
+    // ====== TICKER ======
+    const tickerNames = [
+        '🏃 Rizky P.',  '🏃‍♀️ Siti N.', '🏃 Ahmad F.', '🏃‍♀️ Desi A.', '🏃 Budi S.',
+        '🏃‍♀️ Maya K.', '🏃 Fajar R.', '🏃‍♀️ Indah L.', '🏃 Kevin M.', '🏃‍♀️ Nisa T.',
+        '🏃 Yoga P.', '🏃‍♀️ Rina S.', '🏃 Doni H.', '🏃‍♀️ Putri D.', '🏃 Bayu W.',
+        '🏃‍♀️ Lestari', '🏃 Rafi A.', '🏃‍♀️ Aulia N.', '🏃 Hendra G.', '🏃‍♀️ Dewi P.',
+    ];
+    const ticker = document.getElementById('ticker');
+    const items = [...tickerNames, ...tickerNames];
+    ticker.innerHTML = items.map(name =>
+        `<span style="display:inline-flex; align-items:center; gap:6px; padding:0 24px; color:var(--dark); font-weight:700; font-size:0.8rem; font-family:'Syne',sans-serif; letter-spacing:0.5px;">
+            ${name} <span style="opacity:0.4; font-size:0.7rem; font-weight:400;">baru daftar</span> <span style="margin:0 8px; opacity:0.3;">·</span>
+        </span>`
+    ).join('');
+
+    // ====== STICKY BAR ======
+    const stickyBar = document.getElementById('sticky-bar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 600) {
+            stickyBar.classList.add('visible');
+        } else {
+            stickyBar.classList.remove('visible');
+        }
+    });
+
+    // ====== PICKUP SELECT ======
+    let currentPickup = 'ambil-sendiri';
+    function selectPickup(val) {
+        currentPickup = val;
+        const ambil = document.getElementById('pickup-label-ambil');
+        const kirim = document.getElementById('pickup-label-kirim');
+        document.querySelector(`input[value="${val}"]`).checked = true;
+
+        if (val === 'ambil-sendiri') {
+            ambil.classList.add('selected');
+            kirim.classList.remove('selected');
+            document.getElementById('address-container').style.display = 'none';
+        } else {
+            kirim.classList.add('selected');
+            ambil.classList.remove('selected');
+            document.getElementById('address-container').style.display = 'block';
+        }
+        updatePrice();
+    }
+
+    // ====== FORM STEPS ======
+    let currentStep = 1;
+    function nextStep() {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const gender = document.getElementById('reg-gender').value;
+        const dob = document.getElementById('reg-dob').value;
+
+        if (!name || !email || !phone || !gender || !dob) {
+            showToast('⚠️ Lengkapi semua data diri terlebih dahulu');
+            return;
+        }
+
+        document.getElementById('form-step-1').style.display = 'none';
+        document.getElementById('form-step-2').style.display = 'block';
+        
+        document.getElementById('step-dot-2').style.background = 'var(--lime)';
+        document.getElementById('step-dot-2').style.color = 'var(--dark)';
+        document.getElementById('step-label-2').style.color = 'var(--lime)';
+        document.getElementById('form-step-bar').style.width = '100%';
+        currentStep = 2;
+    }
+
+    function prevStep() {
+        document.getElementById('form-step-2').style.display = 'none';
+        document.getElementById('form-step-1').style.display = 'block';
+        
+        document.getElementById('step-dot-2').style.background = 'var(--card2)';
+        document.getElementById('step-dot-2').style.color = '#6b7280';
+        document.getElementById('step-label-2').style.color = '#6b7280';
+        document.getElementById('form-step-bar').style.width = '50%';
+        currentStep = 1;
+    }
+
+    // ====== PRICE CALC ======
+    const categoryPrices = { '5k': 175000, '10k': 250000 };
+    function updatePrice() {
+        const cat = document.getElementById('reg-category').value;
+        let total = categoryPrices[cat] || 0;
+        if (currentPickup === 'kirim-rumah') total += 35000;
+        document.getElementById('total-price-display').textContent = formatRupiah(total);
+    }
+    function formatRupiah(n) {
+        return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    // ====== CATEGORY SELECT ======
+    function selectCategoryAndScroll(cat) {
+        document.getElementById('reg-category').value = cat;
+        updatePrice();
+        document.getElementById('daftar').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ====== REGISTRATION SUBMIT ======
+    function handleRegistration(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value;
+        const cat = document.getElementById('reg-category').value;
+        const size = document.getElementById('reg-size').value;
+
+        if (!cat) { showToast('⚠️ Pilih kategori lari terlebih dahulu'); return; }
+        if (!size) { showToast('⚠️ Pilih ukuran jersey terlebih dahulu'); return; }
+
+        const catLabel = cat === '5k' ? '5K Fun Run' : '10K Run Challenge';
+        let total = categoryPrices[cat];
+        if (currentPickup === 'kirim-rumah') total += 35000;
+        const deliveryLabel = currentPickup === 'ambil-sendiri' ? 'Ambil Sendiri di Lokasi' : 'Kirim ke Rumah';
+
+        document.getElementById('modal-user-name').textContent = name.split(' ')[0];
+        document.getElementById('modal-display-name').textContent = name;
+        document.getElementById('modal-display-category').textContent = catLabel;
+        document.getElementById('modal-display-size').textContent = size;
+        document.getElementById('modal-display-delivery').textContent = deliveryLabel;
+        document.getElementById('modal-display-price').textContent = formatRupiah(total);
+
+        document.getElementById('payment-modal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('payment-modal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function showPaymentAlert(method) {
+        showToast(`💳 Metode ${method} dipilih. Mengarahkan ke halaman bayar...`);
+    }
+
+    // ====== FAQ ACCORDION ======
+    function toggleFaq(idx) {
+        for (let i = 1; i <= 6; i++) {
+            const content = document.getElementById(`faq-content-${i}`);
+            const icon = document.getElementById(`faq-icon-${i}`);
+            if (i === idx) {
+                const isOpen = content.classList.contains('open');
+                content.classList.toggle('open', !isOpen);
+                icon.style.transform = isOpen ? '' : 'rotate(45deg)';
+            } else {
+                content.classList.remove('open');
+                icon.style.transform = '';
+            }
+        }
+    }
+
+    // ====== TOAST ======
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        toast.style.transform = 'translateX(-50%) translateY(0)';
+        setTimeout(() => {
+            toast.style.transform = 'translateX(-50%) translateY(100px)';
+        }, 3000);
+    }
+
+    // ====== SCROLL REVEAL ======
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.benefit-card, .ticket, .faq-item').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(el);
+    });
+
+    // ====== CLOSE MODAL ON BACKDROP ======
+    document.getElementById('payment-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // ====== INIT ======
+    updatePrice();
+</script>
+
+</body>
+</html>
